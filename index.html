@@ -58,18 +58,6 @@
         <button
           type="button"
           class="icon-btn"
-          id="editProfileBtn"
-          aria-label="تخصيص الاسم والصورة للمعاينة"
-          title="تخصيص الاسم والصورة"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"></path>
-            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-          </svg>
-        </button>
-        <button
-          type="button"
-          class="icon-btn"
           id="themeToggleBtn"
           aria-label="تبديل الوضع الليلي"
           title="تبديل الإضاءة"
@@ -329,53 +317,7 @@
 
   <footer class="site-footer">
     <p id="footerNote">ساهم بنشر هذه الصفحة عن روح فقيدنا أبو العزايم علي محمد، فالدال على الخير كفاعله — صدقة جارية بإذن الله</p>
-    <p class="footer-sub">
-      <button type="button" class="text-link-btn" id="openCustomizeFooterBtn">
-        تخصيص الاسم والصورة (معاينة محلية)
-      </button>
-    </p>
   </footer>
-
-  <!-- نافذة تخصيص الاسم والصورة للمعاينة السريعة -->
-  <div class="modal-backdrop" id="customizeModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <h2 id="modalTitle">تخصيص بيانات الصفحة (معاينة)</h2>
-        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="إغلاق">✕</button>
-      </div>
-      <p class="modal-note">
-        هذه التعديلات تُحفظ على متصفحك فقط لتجربة الشكل النهائي. لتثبيتها للجميع عند نشر الرابط، ضع الصورة والاسم في ملف
-        <code>config.js</code>.
-      </p>
-
-      <form id="customizeForm" class="customize-form">
-        <label class="field">
-          <span>اسم المتوفي</span>
-          <input type="text" id="inputName" placeholder="مثال: أحمد محمد علي" maxlength="60" />
-        </label>
-
-        <label class="field">
-          <span>العبارة قبل الاسم</span>
-          <input type="text" id="inputPrefix" placeholder="صدقة جارية عن روح المغفور له بإذن الله" maxlength="80" />
-        </label>
-
-        <label class="field">
-          <span>تاريخ الوفاة أو عبارة قصيرة</span>
-          <input type="text" id="inputDate" placeholder="مثال: انتقل إلى رحمة الله تعالى يوم ..." maxlength="90" />
-        </label>
-
-        <label class="field">
-          <span>تغيير الصورة (للمعاينة الفورية)</span>
-          <input type="file" id="inputPhoto" accept="image/*" />
-        </label>
-
-        <div class="modal-actions">
-          <button type="submit" class="btn btn-primary" id="saveCustomBtn">حفظ المعاينة</button>
-          <button type="button" class="btn btn-subtle" id="resetCustomBtn">استعادة الافتراضي</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- إشعار خفيف (Toast) -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

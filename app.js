@@ -5,7 +5,6 @@
     tasbeeh: "sadaqah_tasbeeh_v1",
     ameen: "sadaqah_ameen_v1",
     theme: "sadaqah_theme_v1",
-    custom: "sadaqah_custom_profile_v1",
     sound: "sadaqah_sound_v1"
   };
 
@@ -33,13 +32,12 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // قد يكون التخزين ممتلئاً (مثلاً عند رفع صورة كبيرة في المعاينة)
+      // تجاهل إذا تعذّر الحفظ على المتصفح
     }
   }
 
   // الحالة العامة
   const state = {
-    customProfile: loadJson(STORAGE_KEYS.custom, {}),
     tasbeeh: loadJson(STORAGE_KEYS.tasbeeh, {
       activePhraseId: data.tasbeehPhrases[0]?.id || "istighfar",
       target: 33,
@@ -53,25 +51,16 @@
     soundEnabled: loadJson(STORAGE_KEYS.sound, false)
   };
 
-  // دمج الإعدادات الأساسية مع المعاينة المحلية إن وجدت
+  // قراءة الإعدادات الثابتة من ملف config.js
   function getActiveConfig() {
     return {
-      name: state.customProfile.name || baseConfig.name || "فقيدنا أبو العزايم علي محمد",
-      prefix:
-        state.customProfile.prefix ||
-        baseConfig.prefix ||
-        "صدقة جارية عن روح",
+      name: baseConfig.name || "فقيدنا أبو العزايم علي محمد",
+      prefix: baseConfig.prefix || "صدقة جارية عن روح",
       subtitle:
         baseConfig.subtitle ||
         "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَاجْعَلْ قَبْرَهُ رَوْضَةً مِنْ رِيَاضِ الْجَنَّةِ",
-      dateText:
-        state.customProfile.dateText !== undefined
-          ? state.customProfile.dateText
-          : baseConfig.dateText || "",
-      photoUrl:
-        state.customProfile.photoDataUrl ||
-        baseConfig.photoUrl ||
-        "assets/abu-alazayem-square.jpg",
+      dateText: baseConfig.dateText || "",
+      photoUrl: baseConfig.photoUrl || "assets/abu-alazayem-square.jpg",
       footerNote:
         baseConfig.footerNote ||
         "ساهم بنشر هذه الصفحة، فالدال على الخير كفاعله — صدقة جارية بإذن الله",
@@ -135,17 +124,6 @@
     copyUrlBtn: document.getElementById("copyUrlBtn"),
     shareWhatsappFooterBtn: document.getElementById("shareWhatsappFooterBtn"),
     nativeShareBtn: document.getElementById("nativeShareBtn"),
-
-    editProfileBtn: document.getElementById("editProfileBtn"),
-    openCustomizeFooterBtn: document.getElementById("openCustomizeFooterBtn"),
-    customizeModal: document.getElementById("customizeModal"),
-    closeModalBtn: document.getElementById("closeModalBtn"),
-    customizeForm: document.getElementById("customizeForm"),
-    inputName: document.getElementById("inputName"),
-    inputPrefix: document.getElementById("inputPrefix"),
-    inputDate: document.getElementById("inputDate"),
-    inputPhoto: document.getElementById("inputPhoto"),
-    resetCustomBtn: document.getElementById("resetCustomBtn"),
 
     toast: document.getElementById("toast")
   };
@@ -422,7 +400,6 @@
   // اختصار لوحة المفاتيح للتسبيح عند عدم الكتابة في حقل نصي
   document.addEventListener("keydown", (event) => {
     if (event.code !== "Space") return;
-    if (!el.customizeModal.hidden) return;
     const tag = document.activeElement?.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "A") {
       return;
@@ -703,74 +680,6 @@
     } else {
       copyText(buildShareMessage(), "تم نسخ رسالة المشاركة والرابط");
     }
-  });
-
-  // ==========================================================================
-  // نافذة التخصيص (معاينة محلية)
-  // ==========================================================================
-  function openModal() {
-    const cfg = getActiveConfig();
-    el.inputName.value = cfg.name;
-    el.inputPrefix.value = cfg.prefix;
-    el.inputDate.value = cfg.dateText;
-    el.inputPhoto.value = "";
-    el.customizeModal.hidden = false;
-    el.inputName.focus();
-  }
-
-  function closeModal() {
-    el.customizeModal.hidden = true;
-  }
-
-  el.editProfileBtn.addEventListener("click", openModal);
-  el.openCustomizeFooterBtn.addEventListener("click", openModal);
-  el.closeModalBtn.addEventListener("click", closeModal);
-  el.customizeModal.addEventListener("click", (event) => {
-    if (event.target === el.customizeModal) closeModal();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !el.customizeModal.hidden) {
-      closeModal();
-    }
-  });
-
-  el.customizeForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const updated = {
-      ...state.customProfile,
-      name: el.inputName.value.trim() || baseConfig.name,
-      prefix: el.inputPrefix.value.trim() || baseConfig.prefix,
-      dateText: el.inputDate.value.trim()
-    };
-
-    const file = el.inputPhoto.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        updated.photoDataUrl = String(reader.result);
-        state.customProfile = updated;
-        saveJson(STORAGE_KEYS.custom, state.customProfile);
-        renderProfile();
-        closeModal();
-        showToast("تم تحديث الاسم والصورة للمعاينة");
-      };
-      reader.readAsDataURL(file);
-    } else {
-      state.customProfile = updated;
-      saveJson(STORAGE_KEYS.custom, state.customProfile);
-      renderProfile();
-      closeModal();
-      showToast("تم تحديث البيانات للمعاينة");
-    }
-  });
-
-  el.resetCustomBtn.addEventListener("click", () => {
-    state.customProfile = {};
-    localStorage.removeItem(STORAGE_KEYS.custom);
-    renderProfile();
-    closeModal();
-    showToast("تمت استعادة البيانات الافتراضية");
   });
 
   // التهيئة الأولى
